@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeSpace JHS - Mental Health Hub</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e8f8f5;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        .box {
+            background-color: white;
+            border: 2px solid #117864;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            border: 1px solid #117864;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #117864;
+            color: white;
+        }
+        input, textarea {
+            width: 92%;
+            padding: 10px;
+            border: 2px solid #117864;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+        button {
+            background-color: #117864;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0e6251;
+        }
+        .message-card {
+            background-color: #d1f2eb;
+            border-left: 5px solid #117864;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box" style="text-align: center;">
+        <h1 style="color: #117864; margin-bottom: 5px;">SafeSpace JHS</h1>
+        <p><b>Mental Health at Stress Management Guide para sa Don Bosco High School Students</b></p>
+    </div>
+
+    <div class="box">
+        <h2>1. Paano Bawasan ang Academic Stress?</h2>
+        <ul>
+            <li><b>Huminga nang Malalim:</b> Mag-inhale ng 4 seconds, i-hold ng 4 seconds, at mag-exhale ng 4 seconds.</li>
+            <li><b>Magpahinga:</b> pahinga pahinga din pag may time ( time break ) para makapag pahinga din ang utak sa kakaisip.</li>
+            <li><b>Matulog nang Sapat:</b> wag nang mag puyat para hindi madaling ma-burnout at para di na mag ka eye bags.</li>
+            <li><b>Makipag-usap:</b> syempre i k-kwento niyo sa mga tropa niyo 'yung mga di niyo masabi '.</li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h2>2. dyan pwede tumawag kapag kailangan ; ) (PH Hotlines)</h2>
+        <table>
+            <tr>
+                <th>Organisasyon</th>
+                <th>Contact Number</th>
+            </tr>
+            <tr>
+                <td>NCMH Crisis Hotline (Nationwide)</td>
+                <td>1553 (Landline) / 0917-899-8727 (Globe)</td>
+            </tr>
+            <tr>
+                <td>Hopeline PH</td>
+                <td>(02) 8804-4673 / 0917-558-4673</td>
+            </tr>
+            <tr>
+                <td>School Clinic / Guidance Office</td>
+                <td>Don Bosco High School Clinic / guidance Room</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="box">
+        <h2>3. Student Freedom Wall</h2>
+        <p>hi, pwede niyong ilagay yung mga thoughts or saloobin niyo na di niyo masabi, pwede rin naman anonymous! ; )</p>
+        
+        <label><b>PALAYAW OR PANGALAN or kahit wala, kasi pwede namang anonymous 'yan ; ) (Optional):</b></label><br>
+        <input type="text" id="senderName" placeholder="laktaw nalang if gusto niyo ng anonymous"><br><br>
+        
+        <label><b>Kumusta ang araw mo?</b></label><br>
+        <textarea id="senderMessage" rows="3" placeholder="dito niyo naman sabihin yung mga gusto niyong ilabas"></textarea><br><br>
+        
+        <button type="button" id="postBtn" onclick="postMessage()">pindot lang dito para ma upload sa free wall</button>
+
+        <hr style="border: 1px solid #117864; margin: 20px 0;">
+        <h3>Mga Mensahe ng Estudyante:</h3>
+        
+        <div id="wallMessages"></div>
+    </div>
+
+    <div style="text-align: center;">
+        <p><small>Grade 10 ICT WEBSITE PROPOSAL OF PRINCESS JANELLE C. CONCHAS FROM 10 - JADE</small></p>
+    </div>
+
+    <script>
+        var apiURL = "https://sheetdb.io";
+
+        function renderWall(messages) {
+            var wall = document.getElementById("wallMessages");
+            wall.innerHTML = '<div class="message-card"><b>conchas:</b> sige mga be, okay na \'yan pagod na kamay ko, kaya na ninyo \'yan, \'yun lang \'</div>';
+            messages.forEach(function(item) {
+                var newCard = document.createElement("div");
+                newCard.className = "message-card";
+                var boldName = document.createElement("b");
+                boldName.textContent = (item.Name || "Anonymous") + ": ";
+                var textMsg = document.createTextNode(item.Message);
+                newCard.appendChild(boldName);
+                newCard.appendChild(textMsg);
+                wall.insertBefore(newCard, wall.firstChild);
+            });
+        }
+
+        function loadMessages() {
+            var saved = JSON.parse(localStorage.getItem("freedomWallMsgs") || "[]");
+            renderWall(saved);
+
+            fetch(apiURL)
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (Array.isArray(data) && data.length > 0) {
+                        var valid = data.filter(function(item) { return item.Message; });
+                        localStorage.setItem("freedomWallMsgs", JSON.stringify(valid));
+                        renderWall(valid);
+                    }
+                })
+                .catch(function() {});
+        }
+
+        function postMessage() {
+            var nameInput = document.getElementById("senderName");
+            var messageInput = document.getElementById("senderMessage");
+            var btn = document.getElementById("postBtn");
+            var name = nameInput.value.trim() === "" ? "Anonymous" : nameInput.value.trim();
+            var message = messageInput.value.trim();
+            
+            if (message === "") {
+                alert("Mag-type muna ng mensahe bago i-post!");
+                return;
+            }
+
+            var saved = JSON.parse(localStorage.getItem("freedomWallMsgs") || "[]");
+            saved.push({ Name: name, Message: message });
+            localStorage.setItem("freedomWallMsgs", JSON.stringify(saved));
+            renderWall(saved);
+
+            nameInput.value = "";
+            messageInput.value = "";
+            btn.textContent = "Na-post na! ✓";
+            setTimeout(function() {
+                btn.textContent = "pindot lang dito para ma upload sa free wall";
+            }, 2000);
+
+            fetch(apiURL, {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ data: [{ "Name": name, "Message": message }] })
+            }).catch(function() {});
+        }
+
+        loadMessages();
+    </script>
+
+</body>
+  </html>
+  
